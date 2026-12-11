@@ -4,7 +4,7 @@ package models
 type Item struct {
 	ID                int                      `json:"id"`
 	Name              string                   `json:"name"`
-	Cost              int                      `json:"cost"`
+	Prices            []ItemPrice              `json:"prices"`
 	FlingPower        int                      `json:"fling_power"`
 	FlingEffect       NamedResource            `json:"fling_effect"`
 	Attributes        []NamedResource          `json:"attributes"`
@@ -17,6 +17,14 @@ type Item struct {
 	HeldByPokemon     []ItemHolderPokemon      `json:"held_by_pokemon"`
 	BabyTriggerFor    Resource                 `json:"baby_trigger_for"`
 	Machines          []MachineVersionDetail   `json:"machines"`
+}
+
+// Represents the purchase and sell price of an item in a currency and version group
+type ItemPrice struct {
+	PurchasePrice *int          `json:"purchase_price"`
+	SellPrice     *int          `json:"sell_price"`
+	Currency      NamedResource `json:"currency"`
+	VersionGroup  NamedResource `json:"version_group"`
 }
 
 // Represents the default sprite for an item
