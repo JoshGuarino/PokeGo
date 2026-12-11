@@ -50,3 +50,5 @@ jobs:
 
     - name: Test
       run: make test
+      env:
+        GOTOOLCHAIN: auto
