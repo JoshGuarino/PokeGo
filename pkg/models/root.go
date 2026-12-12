@@ -55,6 +55,13 @@ type Root struct {
 	VersionGroup            string `json:"version-group"`
 }
 
+// Represents the deployment metadata for the PokeAPI service
+type Meta struct {
+	DeployDate string  `json:"deploy_date"`
+	Hash       string  `json:"hash"`
+	Tag        *string `json:"tag"`
+}
+
 // Represents a resource list for a list endpoint
 type ResourceList struct {
 	Count    int        `json:"count"`

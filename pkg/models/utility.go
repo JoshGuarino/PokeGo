@@ -9,10 +9,3 @@ type Language struct {
 	Iso3166  string `json:"iso3166"`
 	Names    []Name `json:"names"`
 }
-
-// Represents the deployment metadata for the PokeAPI service
-type Meta struct {
-	DeployDate string  `json:"deploy_date"`
-	Hash       string  `json:"hash"`
-	Tag        *string `json:"tag"`
-}
