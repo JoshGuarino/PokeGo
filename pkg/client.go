@@ -8,6 +8,7 @@ import (
 	"github.com/JoshGuarino/PokeGo/pkg/models"
 	"github.com/JoshGuarino/PokeGo/pkg/resources/berries"
 	"github.com/JoshGuarino/PokeGo/pkg/resources/contests"
+	"github.com/JoshGuarino/PokeGo/pkg/resources/currency"
 	"github.com/JoshGuarino/PokeGo/pkg/resources/encounters"
 	"github.com/JoshGuarino/PokeGo/pkg/resources/evolution"
 	"github.com/JoshGuarino/PokeGo/pkg/resources/games"
@@ -23,7 +24,14 @@ import (
 type IPokeGo interface {
 	Root() (*models.Root, error)
 	GetBaseURL() string
+	Meta() (*models.Meta, error)
+	GetMetaURL() string
 }
+
+// PokeGo resource endpoints
+const (
+	MetaEndpoint = "/meta/"
+)
 
 // PokeGo API wrapper client
 type PokeGo struct {
@@ -35,6 +43,7 @@ type PokeGo struct {
 	// resources
 	Berries    berries.Berries
 	Contests   contests.Contests
+	Currency   currency.Currency
 	Encounters encounters.Encounters
 	Evolution  evolution.Evolution
 	Games      games.Games
@@ -57,6 +66,7 @@ func NewClient() PokeGo {
 		// initialize resources
 		Berries:    berries.NewBerriesGroup(),
 		Contests:   contests.NewContestsGroup(),
+		Currency:   currency.NewCurrencyGroup(),
 		Encounters: encounters.NewEncountersGroup(),
 		Evolution:  evolution.NewEvolutionGroup(),
 		Games:      games.NewGamesGroup(),
@@ -81,4 +91,18 @@ func (p PokeGo) Root() (*models.Root, error) {
 // Return the base URL for PokeAPI
 func (p PokeGo) GetBaseURL() string {
 	return p.Env.URL()
+}
+
+// Return the PokeAPI deployment metadata
+func (p PokeGo) Meta() (*models.Meta, error) {
+	meta, err := request.GetResource[models.Meta](p.GetMetaURL())
+	if err != nil {
+		return nil, err
+	}
+	return meta, nil
+}
+
+// Return the Meta resource URL
+func (p PokeGo) GetMetaURL() string {
+	return p.Env.URL() + MetaEndpoint
 }

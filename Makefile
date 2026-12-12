@@ -16,5 +16,14 @@ test-cover-verbose:
 tidy:
 	go mod tidy
 
+lint:
+	go vet ./...
+
+fmt-check:
+	@! gofmt -l ./pkg ./internal | grep .
+
+vulncheck:
+	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
 install:
 	go get .

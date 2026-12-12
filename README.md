@@ -57,6 +57,7 @@ Below is a list of all the resource groups available in PokeGo. Each resource gr
 | - | - | - |
 | Berries | [BERRIES.md](docs/BERRIES.md) | https://pokeapi.co/docs/v2#berries-section |
 | Contests | [CONTESTS.md](docs/CONTESTS.md) | https://pokeapi.co/docs/v2#contests-section |
+| Currency | [CURRENCY.md](docs/CURRENCY.md) | https://pokeapi.co/docs/v2 |
 | Encounters | [ENCOUNTERS.md](docs/ENCOUNTERS.md) | https://pokeapi.co/docs/v2#encounters-section |
 | Evolution | [EVOLUTION.md](docs/EVOLUTION.md) | https://pokeapi.co/docs/v2#evolution-section |
 | Games | [GAMES.md](docs/GAMES.md) | https://pokeapi.co/docs/v2#games-section |

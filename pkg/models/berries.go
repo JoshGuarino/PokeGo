@@ -32,10 +32,11 @@ type BerryFirmness struct {
 
 // Represents a single berry flavor resource
 type BerryFlavor struct {
-	ID      int              `json:"id"`
-	Name    string           `json:"name"`
-	Berries []FlavorBerryMap `json:"berries"`
-	Names   []Name           `json:"names"`
+	ID          int              `json:"id"`
+	Name        string           `json:"name"`
+	Berries     []FlavorBerryMap `json:"berries"`
+	Names       []Name           `json:"names"`
+	ContestType NamedResource    `json:"contest_type"`
 }
 
 // Represents a berry that has a particular flavor

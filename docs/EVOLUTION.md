@@ -63,3 +63,34 @@ evolutionTriggerURL := client.Evolutions.GetEvolutionTriggerURL()
 // Individual resource group example
 evolutionTriggerURL := evolutionsGroup.GetEvolutionTriggerURL()
 ```
+
+## [EvolutionVariable](https://pokeapi.co/docs/v2#evolution-variables)
+
+##### Get single Evolution Variable resource by name or ID:
+
+```go
+// Main client example with ID
+evolutionVariable, err := client.Evolutions.GetEvolutionVariable("1")
+
+// Individual resource group example with Name
+evolutionVariable, err := evolutionsGroup.GetEvolutionVariable("encryption-constant")
+```
+
+##### Get list of Evolution Variable resource:
+
+```go
+// Main client example returning first page of 20 results
+evolutionVariableList, err := client.Evolutions.GetEvolutionVariableList(limit, offset)
+
+// Individual resource group example returning second page of 20 results
+evolutionVariableList, err := evolutionsGroup.GetEvolutionVariableList(limit, offset)
+```
+
+##### Get URL for Evolution Variable resource:
+```go
+// Main client example
+evolutionVariableURL := client.Evolutions.GetEvolutionVariableURL()
+
+// Individual resource group example
+evolutionVariableURL := evolutionsGroup.GetEvolutionVariableURL()
+```
