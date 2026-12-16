@@ -1,0 +1,26 @@
+name: Smoke
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"   # Mondays 14:00 UTC, after the validator
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Setup
+      uses: actions/setup-go@v7
+      with:
+        go-version: stable
+        cache: true
+
+    - name: Test
+      run: make test

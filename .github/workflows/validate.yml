@@ -1,0 +1,57 @@
+name: Validate
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # Mondays 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Setup
+      uses: actions/setup-go@v7
+      with:
+        go-version: stable
+        cache: true
+
+    - name: Validate
+      run: make validate
+
+    - name: Upload drift report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: drift-report
+        path: drift-report.json
+        if-no-files-found: error
+
+    - name: File drift issue
+      if: failure()
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        EXISTING=$(gh issue list --search "Schema drift detected in:title" --state open --json number -q 'length')
+        if [ "$EXISTING" = "0" ]; then
+          gh issue create \
+            --title "Schema drift detected" \
+            --body "The scheduled contract validation failed against the live PokeAPI.
+
+        Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        Report attached to the run as an artifact, and inline below.
+
+        \`\`\`json
+        $(cat drift-report.json)
+        \`\`\`"
+        fi
