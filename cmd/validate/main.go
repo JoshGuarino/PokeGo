@@ -27,6 +27,7 @@ import (
 	"net/http"
 	"os"
 	"reflect"
+	"slices"
 	"sort"
 	"text/tabwriter"
 	"time"
@@ -132,13 +133,9 @@ func getDeploy(client *http.Client, baseURL string) (*models.Meta, error) {
 	return meta, json.Unmarshal(body, meta)
 }
 
-// Check 1: the manifest — diff live root endpoint keys against the model,
-// and strict decode the root itself, from a single fetch
-func checkManifest(client *http.Client, baseURL string) (map[string]bool, []result) {
-	var results []result
-
-	// What the models define, derived from the Root struct —
-	// the reference the live API is diffed against
+// Endpoints the models define, derived from the Root struct tags —
+// the reference the live API is diffed against
+func modeledEndpoints() map[string]bool {
 	modeled := make(map[string]bool)
 	t := reflect.TypeOf(models.Root{})
 	for i := 0; i < t.NumField(); i++ {
@@ -146,15 +143,22 @@ func checkManifest(client *http.Client, baseURL string) (map[string]bool, []resu
 			modeled[tag] = true
 		}
 	}
+	return modeled
+}
+
+// Check 1: the manifest — diff live root endpoint keys against the model,
+// and strict decode the root itself, from a single fetch
+func checkManifest(client *http.Client, baseURL string, modeled map[string]bool) []result {
+	var results []result
 
 	// Live endpoint keys from the API root
 	body, err := fetch(client, baseURL)
 	if err != nil {
-		return modeled, []result{{Endpoint: "manifest", Status: statusError, Error: err.Error()}}
+		return []result{{Endpoint: "manifest", Status: statusError, Error: err.Error()}}
 	}
 	keys := make(map[string]any)
 	if err := json.Unmarshal(body, &keys); err != nil {
-		return modeled, []result{{Endpoint: "manifest", Status: statusError, Error: err.Error()}}
+		return []result{{Endpoint: "manifest", Status: statusError, Error: err.Error()}}
 	}
 	live := make(map[string]bool)
 	for key := range keys {
@@ -181,7 +185,7 @@ func checkManifest(client *http.Client, baseURL string) (map[string]bool, []resu
 	if err := dec.Decode(&models.Root{}); err != nil {
 		results = append(results, result{Endpoint: "manifest", Status: statusDrift, Error: err.Error()})
 	}
-	return modeled, results
+	return results
 }
 
 // Check 2: every modeled endpoint must have a sample, and vice versa
@@ -281,34 +285,35 @@ func tally(results []result) summary {
 }
 
 // Sort results by endpoint for stable output
-func sortResults(results []result) {
+func sortResults(results []result) []result {
 	sort.SliceStable(results, func(i, j int) bool { return results[i].Endpoint < results[j].Endpoint })
+	return results
 }
 
 // Print the check results to stdout
-func printResults(baseURL string, deploy *models.Meta, results []result) {
-	fmt.Println("PokeGo contract validation against", baseURL)
+func printResults(w io.Writer, baseURL string, deploy *models.Meta, results []result) {
+	fmt.Fprintln(w, "PokeGo contract validation against", baseURL)
 	if deploy == nil {
-		fmt.Println("Deployed: unknown")
+		fmt.Fprintln(w, "Deployed: unknown")
 	} else {
-		fmt.Printf("Deployed: %s · hash %s\n", deploy.DeployDate, deploy.Hash)
+		fmt.Fprintf(w, "Deployed: %s · hash %s\n", deploy.DeployDate, deploy.Hash)
 	}
 
-	w := tabwriter.NewWriter(os.Stdout, 2, 4, 3, ' ', 0)
+	tw := tabwriter.NewWriter(w, 2, 4, 3, ' ', 0)
 	for _, res := range results {
 		switch res.Status {
 		case statusOK:
-			fmt.Fprintf(w, "  ✓\t%s\tok\n", res.Endpoint)
+			fmt.Fprintf(tw, "  ✓\t%s\tok\n", res.Endpoint)
 		case statusDrift:
-			fmt.Fprintf(w, "  ✗\t%s\t%s\n", res.Endpoint, res.Error)
+			fmt.Fprintf(tw, "  ✗\t%s\t%s\n", res.Endpoint, res.Error)
 		default:
-			fmt.Fprintf(w, "  ✗\t%s\terror: %s\n", res.Endpoint, res.Error)
+			fmt.Fprintf(tw, "  ✗\t%s\terror: %s\n", res.Endpoint, res.Error)
 		}
 	}
-	w.Flush()
+	tw.Flush()
 
 	t := tally(results)
-	fmt.Printf("\n%d checks · %d drift · %d errors\n", t.Total, t.Drift, t.Errors)
+	fmt.Fprintf(w, "\n%d checks · %d drift · %d errors\n", t.Total, t.Drift, t.Errors)
 }
 
 // Write the results to drift-report.json
@@ -324,15 +329,6 @@ func writeReport(baseURL string, deploy *models.Meta, results []result) error {
 		return err
 	}
 	return os.WriteFile("drift-report.json", data, 0644)
-}
-
-// Exit non-zero on any drift or error
-func exitOnDrift(results []result) {
-	for _, res := range results {
-		if res.Status != statusOK {
-			os.Exit(1)
-		}
-	}
 }
 
 // Make GET request and return the response body, retrying transient failures
@@ -384,16 +380,21 @@ func main() {
 	}
 
 	// Run the checks
-	modeled, results := checkManifest(client, baseURL)
-	results = append(results, checkCoverage(modeled)...)
-	results = append(results, checkSamples(client, baseURL)...)
-	sortResults(results)
+	modeled := modeledEndpoints()
+	manifest := checkManifest(client, baseURL, modeled)
+	coverage := checkCoverage(modeled)
+	samples := checkSamples(client, baseURL)
+	results := sortResults(slices.Concat(manifest, coverage, samples))
 
 	// Report the outcome
-	printResults(baseURL, deploy, results)
+	printResults(os.Stdout, baseURL, deploy, results)
 	if err := writeReport(baseURL, deploy, results); err != nil {
 		fmt.Println("unable to write drift-report.json:", err)
 		os.Exit(1)
 	}
-	exitOnDrift(results)
+
+	// Exit non-zero on any drift or error
+	if t := tally(results); t.Drift+t.Errors > 0 {
+		os.Exit(1)
+	}
 }
