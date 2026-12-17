@@ -1,0 +1,36 @@
+name: Release
+
+# Fires on a version tag. workflow_dispatch is a manual, publish-free dry run
+# (goreleaser --snapshot + no push) so the pipeline can be validated before
+# a real tag exists.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Setup
+      uses: actions/setup-go@v7
+      with:
+        go-version: stable
+        cache: true
+
+    - name: Release
+      uses: goreleaser/goreleaser-action@v7
+      with:
+        version: "~> v2"
+        args: ${{ github.event_name == 'workflow_dispatch' && 'release --snapshot --clean' || 'release --clean' }}
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
