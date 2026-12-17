@@ -9,12 +9,14 @@ type Root struct {
 	Characteristic          string `json:"characteristic"`
 	ContestEffect           string `json:"contest-effect"`
 	ContestType             string `json:"contest-type"`
+	Currency                string `json:"currency"`
 	EggGroup                string `json:"egg-group"`
 	EncounterCondition      string `json:"encounter-condition"`
 	EncounterConditionValue string `json:"encounter-condition-value"`
 	EncounterMethod         string `json:"encounter-method"`
 	EvolutionChain          string `json:"evolution-chain"`
 	EvolutionTrigger        string `json:"evolution-trigger"`
+	EvolutionVariable       string `json:"evolution-variable"`
 	Gender                  string `json:"gender"`
 	Generation              string `json:"generation"`
 	GrowthRate              string `json:"growth-rate"`
@@ -27,6 +29,7 @@ type Root struct {
 	Location                string `json:"location"`
 	LocationArea            string `json:"location-area"`
 	Machine                 string `json:"machine"`
+	Meta                    string `json:"meta"`
 	Move                    string `json:"move"`
 	MoveAilment             string `json:"move-ailment"`
 	MoveBattleStyle         string `json:"move-battle-style"`
@@ -50,6 +53,13 @@ type Root struct {
 	Type                    string `json:"type"`
 	Version                 string `json:"version"`
 	VersionGroup            string `json:"version-group"`
+}
+
+// Represents the deployment metadata for the PokeAPI service
+type Meta struct {
+	DeployDate string  `json:"deploy_date"`
+	Hash       string  `json:"hash"`
+	Tag        *string `json:"tag"`
 }
 
 // Represents a resource list for a list endpoint
@@ -93,11 +103,20 @@ type Effect struct {
 
 // Represents the detailed information about a specific encounter
 type Encounter struct {
-	MinLevel        int             `json:"min_level"`
-	MaxLevel        int             `json:"max_level"`
-	ConditionValues []NamedResource `json:"condition_values"`
-	Chance          int             `json:"chance"`
-	Method          NamedResource   `json:"method"`
+	MinLevel        int                      `json:"min_level"`
+	MaxLevel        int                      `json:"max_level"`
+	ConditionValues []NamedResource          `json:"condition_values"`
+	Chance          int                      `json:"chance"`
+	Method          NamedResource            `json:"method"`
+	PokemonDetails  *EncounterPokemonDetails `json:"pokemon_details"`
+}
+
+// Represents additional properties of an encountered pokemon
+type EncounterPokemonDetails struct {
+	MinPerfectIvs *int  `json:"min_perfect_ivs"`
+	AlwaysShiny   *bool `json:"always_shiny"`
+	NeverShiny    *bool `json:"never_shiny"`
+	IsAlpha       *bool `json:"is_alpha"`
 }
 
 // Represents the localized flavor text for a resource in specific language

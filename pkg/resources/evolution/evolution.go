@@ -10,8 +10,9 @@ import (
 
 // Evolution group resource endpoints
 const (
-	EvolutionChainEndpoint   = "/evolution-chain/"
-	EvolutionTriggerEndpoint = "/evolution-trigger/"
+	EvolutionChainEndpoint    = "/evolution-chain/"
+	EvolutionTriggerEndpoint  = "/evolution-trigger/"
+	EvolutionVariableEndpoint = "/evolution-variable/"
 )
 
 // Evolution group interface
@@ -22,6 +23,9 @@ type IEvolution interface {
 	GetEvolutionTrigger(nameOrId string) (*models.EvolutionTrigger, error)
 	GetEvolutionTriggerList(limit int, offset int) (*models.NamedResourceList, error)
 	GetEvolutionTriggerURL() string
+	GetEvolutionVariable(nameOrId string) (*models.EvolutionVariable, error)
+	GetEvolutionVariableList(limit int, offset int) (*models.NamedResourceList, error)
+	GetEvolutionVariableURL() string
 }
 
 // Evolution group struct
@@ -84,4 +88,27 @@ func (e Evolution) GetEvolutionTriggerList(limit int, offset int) (*models.Named
 // Return the EvolutionTrigger resource URL
 func (e Evolution) GetEvolutionTriggerURL() string {
 	return e.Env.URL() + EvolutionTriggerEndpoint
+}
+
+// Return a single EvolutionVariable resource by name or ID
+func (e Evolution) GetEvolutionVariable(nameOrId string) (*models.EvolutionVariable, error) {
+	evolutionVariable, err := request.GetResource[models.EvolutionVariable](e.GetEvolutionVariableURL() + nameOrId)
+	if err != nil {
+		return nil, err
+	}
+	return evolutionVariable, nil
+}
+
+// Return a list of EvolutionVariable resource
+func (e Evolution) GetEvolutionVariableList(limit int, offset int) (*models.NamedResourceList, error) {
+	evolutionVariableList, err := request.GetResourceList[models.NamedResourceList](e.GetEvolutionVariableURL(), limit, offset)
+	if err != nil {
+		return nil, err
+	}
+	return evolutionVariableList, nil
+}
+
+// Return the EvolutionVariable resource URL
+func (e Evolution) GetEvolutionVariableURL() string {
+	return e.Env.URL() + EvolutionVariableEndpoint
 }

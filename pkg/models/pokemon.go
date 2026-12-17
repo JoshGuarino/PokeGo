@@ -127,24 +127,27 @@ type NaturePokeathlonStatAffect struct {
 
 // Represents a single pokemon resource
 type Pokemon struct {
-	ID                     int                `json:"id"`
-	Name                   string             `json:"name"`
-	BaseExperience         int                `json:"base_experience"`
-	Height                 int                `json:"height"`
-	IsDefault              bool               `json:"is_default"`
-	Order                  int                `json:"order"`
-	Weight                 int                `json:"weight"`
-	Abilities              []PokemonAbility   `json:"abilities"`
-	Forms                  []NamedResource    `json:"forms"`
-	GameIndices            []VersionGameIndex `json:"game_indices"`
-	HeldItems              []PokemonHeldItem  `json:"held_items"`
-	LocationAreaEncounters string             `json:"location_area_encounters"`
-	Moves                  []PokemonMove      `json:"moves"`
-	PastTypes              []PokemonTypePast  `json:"past_types"`
-	Sprites                PokemonSprites     `json:"sprites"`
-	Species                NamedResource      `json:"species"`
-	Stats                  []PokemonStat      `json:"stats"`
-	Types                  []PokemonType      `json:"types"`
+	ID                     int                  `json:"id"`
+	Name                   string               `json:"name"`
+	BaseExperience         int                  `json:"base_experience"`
+	Height                 int                  `json:"height"`
+	IsDefault              bool                 `json:"is_default"`
+	Order                  int                  `json:"order"`
+	Weight                 int                  `json:"weight"`
+	Abilities              []PokemonAbility     `json:"abilities"`
+	Forms                  []NamedResource      `json:"forms"`
+	GameIndices            []VersionGameIndex   `json:"game_indices"`
+	HeldItems              []PokemonHeldItem    `json:"held_items"`
+	LocationAreaEncounters string               `json:"location_area_encounters"`
+	Moves                  []PokemonMove        `json:"moves"`
+	PastTypes              []PokemonTypePast    `json:"past_types"`
+	PastAbilities          []PokemonAbilityPast `json:"past_abilities"`
+	PastStats              []PokemonStatPast    `json:"past_stats"`
+	Sprites                PokemonSprites       `json:"sprites"`
+	Cries                  PokemonCries         `json:"cries"`
+	Species                NamedResource        `json:"species"`
+	Stats                  []PokemonStat        `json:"stats"`
+	Types                  []PokemonType        `json:"types"`
 }
 
 // Represents a single pokemon ability
@@ -152,6 +155,12 @@ type PokemonAbility struct {
 	IsHidden bool          `json:"is_hidden"`
 	Slot     int           `json:"slot"`
 	Ability  NamedResource `json:"ability"`
+}
+
+// Represents the abilities a pokemon had in a previous generation
+type PokemonAbilityPast struct {
+	Generation NamedResource    `json:"generation"`
+	Abilities  []PokemonAbility `json:"abilities"`
 }
 
 // Represents a single pokemon type
@@ -191,9 +200,11 @@ type PokemonMove struct {
 
 // Represents the version details of a move learned by a pokemon
 type PokemonMoveVersion struct {
-	MoveLearnMethod NamedResource `json:"move_learn_method"`
-	VersionGroup    NamedResource `json:"version_group"`
-	LevelLearnedAt  int           `json:"level_learned_at"`
+	MoveLearnMethod  NamedResource `json:"move_learn_method"`
+	VersionGroup     NamedResource `json:"version_group"`
+	LevelLearnedAt   int           `json:"level_learned_at"`
+	Order            *int          `json:"order"`
+	EnhancementLevel *int          `json:"enhancement_level"`
 }
 
 // Represents a single pokemon stat
@@ -203,16 +214,66 @@ type PokemonStat struct {
 	BaseStat int           `json:"base_stat"`
 }
 
+// Represents the stats a pokemon had in a previous generation
+type PokemonStatPast struct {
+	Generation NamedResource `json:"generation"`
+	Stats      []PokemonStat `json:"stats"`
+}
+
 // Represents the sprites of a pokemon
 type PokemonSprites struct {
-	FrontDefault     string `json:"front_default"`
-	FrontShiny       string `json:"front_shiny"`
-	FrontFemale      string `json:"front_female"`
-	FrontShinyFemale string `json:"front_shiny_female"`
-	BackDefault      string `json:"back_default"`
-	BackShiny        string `json:"back_shiny"`
-	BackFemale       string `json:"back_female"`
-	BackShinyFemale  string `json:"back_shiny_female"`
+	FrontDefault     string         `json:"front_default"`
+	FrontShiny       string         `json:"front_shiny"`
+	FrontFemale      string         `json:"front_female"`
+	FrontShinyFemale string         `json:"front_shiny_female"`
+	BackDefault      string         `json:"back_default"`
+	BackShiny        string         `json:"back_shiny"`
+	BackFemale       string         `json:"back_female"`
+	BackShinyFemale  string         `json:"back_shiny_female"`
+	Other            SpritesOther   `json:"other"`
+	Versions         SpriteVersions `json:"versions"`
+}
+
+// Represents additional sprite sources for a pokemon
+type SpritesOther struct {
+	DreamWorld      SpriteSet              `json:"dream_world"`
+	Home            SpriteSet              `json:"home"`
+	OfficialArtwork OfficialArtworkSprites `json:"official-artwork"`
+	Showdown        SpriteSet              `json:"showdown"`
+}
+
+// Represents the official artwork sprites for a pokemon
+type OfficialArtworkSprites struct {
+	FrontDefault string         `json:"front_default"`
+	FrontShiny   string         `json:"front_shiny"`
+	Versions     SpriteVersions `json:"versions"`
+}
+
+// Represents sprites by generation and version group
+type SpriteVersions map[string]map[string]SpriteSet
+
+// Represents a set of sprites for a single version group, including the legacy sprite variants of earlier generations
+type SpriteSet struct {
+	FrontDefault          string     `json:"front_default"`
+	FrontShiny            string     `json:"front_shiny"`
+	FrontFemale           string     `json:"front_female"`
+	FrontShinyFemale      string     `json:"front_shiny_female"`
+	BackDefault           string     `json:"back_default"`
+	BackShiny             string     `json:"back_shiny"`
+	BackFemale            string     `json:"back_female"`
+	BackShinyFemale       string     `json:"back_shiny_female"`
+	FrontTransparent      string     `json:"front_transparent"`
+	BackTransparent       string     `json:"back_transparent"`
+	FrontShinyTransparent string     `json:"front_shiny_transparent"`
+	BackShinyTransparent  string     `json:"back_shiny_transparent"`
+	FrontGray             string     `json:"front_gray"`
+	BackGray              string     `json:"back_gray"`
+	FrontGBC              string     `json:"front_gbc"`
+	BackGBC               string     `json:"back_gbc"`
+	FrontTransparentGray  string     `json:"front_transparent_gray"`
+	BackTransparentGray   string     `json:"back_transparent_gray"`
+	Animated              *SpriteSet `json:"animated"`
+	Icons                 *SpriteSet `json:"icons"`
 }
 
 type PokemonCries struct {
@@ -236,28 +297,45 @@ type PokemonColor struct {
 
 // Represents a single pokemon form resource
 type PokemonForm struct {
-	ID           int                `json:"id"`
-	Name         string             `json:"name"`
-	Order        int                `json:"order"`
-	FormOrder    int                `json:"form_order"`
-	IsDefault    bool               `json:"is_default"`
-	IsBattleOnly bool               `json:"is_battle_only"`
-	IsMega       bool               `json:"is_mega"`
-	FormName     string             `json:"form_name"`
-	Pokemon      NamedResource      `json:"pokemon"`
-	Types        []PokemonFormType  `json:"types"`
-	Sprites      PokemonFormSprites `json:"sprites"`
-	VersionGroup NamedResource      `json:"version_group"`
-	Names        []Name             `json:"names"`
-	FormNames    []Name             `json:"form_names"`
+	ID                int                    `json:"id"`
+	Name              string                 `json:"name"`
+	Order             int                    `json:"order"`
+	FormOrder         int                    `json:"form_order"`
+	IsDefault         bool                   `json:"is_default"`
+	IsBattleOnly      bool                   `json:"is_battle_only"`
+	IsMega            bool                   `json:"is_mega"`
+	FormName          string                 `json:"form_name"`
+	Pokemon           NamedResource          `json:"pokemon"`
+	Types             []PokemonFormType      `json:"types"`
+	Sprites           PokemonFormSprites     `json:"sprites"`
+	VersionGroup      NamedResource          `json:"version_group"`
+	Names             []Name                 `json:"names"`
+	FormNames         []Name                 `json:"form_names"`
+	FlavorTextEntries []FlavorText           `json:"flavor_text_entries"`
+	TriggerConditions []FormTriggerCondition `json:"trigger_conditions"`
 }
 
 // Represents a set of sprites for a pokemon form
 type PokemonFormSprites struct {
-	FrontDefault string `json:"front_default"`
-	FrontShiny   string `json:"front_shiny"`
-	BackDefault  string `json:"back_default"`
-	BackShiny    string `json:"back_shiny"`
+	FrontDefault     string         `json:"front_default"`
+	FrontShiny       string         `json:"front_shiny"`
+	FrontFemale      string         `json:"front_female"`
+	FrontShinyFemale string         `json:"front_shiny_female"`
+	BackDefault      string         `json:"back_default"`
+	BackShiny        string         `json:"back_shiny"`
+	BackFemale       string         `json:"back_female"`
+	BackShinyFemale  string         `json:"back_shiny_female"`
+	Other            SpritesOther   `json:"other"`
+	Versions         SpriteVersions `json:"versions"`
+	Animated         *SpriteSet     `json:"animated"`
+}
+
+// Represents a condition that triggers a pokemon form
+type FormTriggerCondition struct {
+	Trigger  string         `json:"trigger"`
+	Name     string         `json:"name"`
+	URL      string         `json:"url"`
+	BaseForm *NamedResource `json:"base_form"`
 }
 
 // Represents a single pokemon habitat resource
@@ -346,6 +424,7 @@ type Stat struct {
 	GameIndex        int                  `json:"game_index"`
 	IsBattleOnly     bool                 `json:"is_battle_only"`
 	AffectingMoves   MoveStatAffectSets   `json:"affecting_moves"`
+	AffectingItems   []NamedResource      `json:"affecting_items"`
 	AffectingNatures NatureStatAffectSets `json:"affecting_natures"`
 	Characteristics  []Resource           `json:"characteristics"`
 	MoveDamageClass  NamedResource        `json:"move_damage_class"`
@@ -372,15 +451,23 @@ type NatureStatAffectSets struct {
 
 // Represents a single type resource
 type Type struct {
-	ID                  int                   `json:"id"`
-	Name                string                `json:"name"`
-	DamageRelations     TypeRelations         `json:"damage_relations"`
-	PastDamageRelations []TypeRelationsPast   `json:"past_damage_relations"`
-	GameIndices         []GenerationGameIndex `json:"game_indices"`
-	Generation          NamedResource         `json:"generation"`
-	MoveDamageClass     NamedResource         `json:"move_damage_class"`
-	Names               []Name                `json:"names"`
-	Pokemon             []TypePokemon         `json:"pokemon"`
+	ID                  int                                      `json:"id"`
+	Name                string                                   `json:"name"`
+	DamageRelations     TypeRelations                            `json:"damage_relations"`
+	PastDamageRelations []TypeRelationsPast                      `json:"past_damage_relations"`
+	GameIndices         []GenerationGameIndex                    `json:"game_indices"`
+	Generation          NamedResource                            `json:"generation"`
+	MoveDamageClass     NamedResource                            `json:"move_damage_class"`
+	Names               []Name                                   `json:"names"`
+	Pokemon             []TypePokemon                            `json:"pokemon"`
+	Moves               []NamedResource                          `json:"moves"`
+	Sprites             map[string]map[string]TypeVersionSprites `json:"sprites"`
+}
+
+// Represents the sprites of a type for a version group
+type TypeVersionSprites struct {
+	NameIcon   string `json:"name_icon"`
+	SymbolIcon string `json:"symbol_icon"`
 }
 
 // Respresents details of a pokemon that has a particular type

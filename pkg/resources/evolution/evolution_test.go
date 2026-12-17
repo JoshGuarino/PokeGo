@@ -62,3 +62,28 @@ func TestGetEvolutionTriggerURL(t *testing.T) {
 	assert.Equal(t, url+EvolutionTriggerEndpoint, evolutionTriggerURL, "Unexpected EvolutionTrigger resource URL")
 	assert.IsType(t, "", evolutionTriggerURL, "Expected EvolutionTrigger resource URL to be a string")
 }
+
+func TestGetEvolutionVariable(t *testing.T) {
+	rById, _ := evolution.GetEvolutionVariable("1")
+	rByName, _ := evolution.GetEvolutionVariable("encryption-constant")
+	_, err := evolution.GetEvolutionVariable("test")
+	assert.Equal(t, 1, rById.ID, "Unexpected ID for EvolutionVariable resource")
+	assert.Equal(t, "encryption-constant", rByName.Name, "Unexpected name for EvolutionVariable resource")
+	assert.Error(t, err, "Expected an error to be thrown.")
+	assert.IsType(t, &models.EvolutionVariable{}, rById, "Expected EvolutionVariable instance to be returned")
+}
+
+func TestGetEvolutionVariableList(t *testing.T) {
+	rList, _ := evolution.GetEvolutionVariableList(20, 0)
+	rPage, _ := evolution.GetEvolutionVariableList(1, 1)
+	assert.Equal(t, "encryption-constant", rList.Results[0].Name, "Unexpected Name for EvolutionVariable resource")
+	assert.Equal(t, "personality-value", rPage.Results[0].Name, "Unexpected Name for EvolutionVariable resource")
+	assert.Equal(t, 1, len(rPage.Results), "Unexpected number of results returned")
+	assert.IsType(t, &models.NamedResourceList{}, rList, "Expected NamedResourceList instance to be returned")
+}
+
+func TestGetEvolutionVariableURL(t *testing.T) {
+	evolutionVariableURL := evolution.GetEvolutionVariableURL()
+	assert.Equal(t, url+EvolutionVariableEndpoint, evolutionVariableURL, "Unexpected EvolutionVariable resource URL")
+	assert.IsType(t, "", evolutionVariableURL, "Expected EvolutionVariable resource URL to be a string")
+}
